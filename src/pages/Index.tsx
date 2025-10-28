@@ -6,7 +6,7 @@ import { CodeEditor } from "@/components/CodeEditor";
 import { useToast } from "@/hooks/use-toast";
 import { Sparkles } from "lucide-react";
 
-const BACKEND_URL = "http://localhost:3000";
+const BACKEND_URL = "https://multi-agent-back.onrender.com";
 
 const Index = () => {
   const [file, setFile] = useState<File | null>(null);
