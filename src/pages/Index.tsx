@@ -6,6 +6,8 @@ import { CodeEditor } from "@/components/CodeEditor";
 import { useToast } from "@/hooks/use-toast";
 import { Sparkles } from "lucide-react";
 
+const BACKEND_URL = "http://localhost:3000";
+
 const Index = () => {
   const [file, setFile] = useState<File | null>(null);
   const [textInput, setTextInput] = useState("");
@@ -15,129 +17,51 @@ const Index = () => {
   const [showEditors, setShowEditors] = useState(false);
   const { toast } = useToast();
 
-  const simulateCodeGeneration = async () => {
-    const sampleCode = `# AI-Generated Python Application
-# Generated from project description
-
-import os
-import sys
-from typing import List, Dict, Any
-
-class ProjectManager:
-    """Main project management class."""
-    
-    def __init__(self, name: str):
-        self.name = name
-        self.tasks = []
-        
-    def add_task(self, task: Dict[str, Any]) -> None:
-        """Add a new task to the project."""
-        self.tasks.append(task)
-        print(f"Task added: {task['name']}")
-        
-    def list_tasks(self) -> List[Dict[str, Any]]:
-        """Return all tasks in the project."""
-        return self.tasks
-        
-    def complete_task(self, task_id: int) -> None:
-        """Mark a task as complete."""
-        if task_id < len(self.tasks):
-            self.tasks[task_id]['status'] = 'completed'
-            print(f"Task {task_id} completed!")
-
-def main():
-    """Main execution function."""
-    project = ProjectManager("AI Code Lab")
-    
-    # Add sample tasks
-    project.add_task({
-        'name': 'Initialize project',
-        'status': 'pending'
-    })
-    
-    project.add_task({
-        'name': 'Generate documentation',
-        'status': 'pending'
-    })
-    
-    # List and complete tasks
-    print("\\nCurrent tasks:")
-    for idx, task in enumerate(project.list_tasks()):
-        print(f"{idx}: {task['name']} - {task['status']}")
-    
-    project.complete_task(0)
-
-if __name__ == "__main__":
-    main()`;
-
-    const lines = sampleCode.split('\n');
+  const generateCode = async () => {
     setCodeContent("");
     
-    for (let i = 0; i < lines.length; i++) {
-      await new Promise(resolve => setTimeout(resolve, 80));
-      setCodeContent(prev => prev + lines[i] + '\n');
+    const formData = new FormData();
+    if (file) formData.append('file', file);
+    formData.append('description', textInput);
+  
+    const response = await fetch(`${BACKEND_URL}/api/generate-code`, {
+      method: 'POST',
+      body: formData
+    });
+  
+    if (!response.ok) throw new Error('Code generation failed');
+  
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+  
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      setCodeContent(prev => prev + decoder.decode(value));
     }
   };
-
-  const simulateDocsGeneration = async () => {
-    const sampleDocs = `# Project Documentation
-
-## Overview
-This AI-generated Python application provides a robust project management system with task tracking capabilities.
-
-## Features
-- **Task Management**: Create, list, and complete tasks
-- **Project Organization**: Organize work into structured projects
-- **Status Tracking**: Monitor task completion status
-
-## Installation
-\`\`\`bash
-pip install -r requirements.txt
-\`\`\`
-
-## Usage
-
-### Basic Example
-\`\`\`python
-from project_manager import ProjectManager
-
-# Create a new project
-project = ProjectManager("My Project")
-
-# Add tasks
-project.add_task({
-    'name': 'Setup environment',
-    'status': 'pending'
-})
-\`\`\`
-
-## API Reference
-
-### ProjectManager Class
-The main class for managing projects and tasks.
-
-**Methods:**
-- \`add_task(task: Dict)\`: Adds a new task
-- \`list_tasks()\`: Returns all tasks
-- \`complete_task(task_id: int)\`: Marks task as complete
-
-## Architecture
-The application follows a modular design pattern with clear separation of concerns.
-
-## Contributing
-Contributions are welcome! Please follow the standard pull request process.
-
-## License
-MIT License - See LICENSE file for details.`;
-
-    const lines = sampleDocs.split('\n');
+  
+  const generateDocs = async () => {
     setDocsContent("");
     
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
-    for (let i = 0; i < lines.length; i++) {
-      await new Promise(resolve => setTimeout(resolve, 60));
-      setDocsContent(prev => prev + lines[i] + '\n');
+    const formData = new FormData();
+    if (file) formData.append('file', file);
+    formData.append('description', textInput);
+  
+    const response = await fetch(`${BACKEND_URL}/api/generate-docs`, {
+      method: 'POST',
+      body: formData
+    });
+  
+    if (!response.ok) throw new Error('Docs generation failed');
+  
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+  
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      setDocsContent(prev => prev + decoder.decode(value));
     }
   };
 
@@ -158,8 +82,8 @@ MIT License - See LICENSE file for details.`;
 
     try {
       await Promise.all([
-        simulateCodeGeneration(),
-        simulateDocsGeneration()
+        generateCode(),      // ← New name
+        generateDocs()       // ← New name
       ]);
       
       toast({
